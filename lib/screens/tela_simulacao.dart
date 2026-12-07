@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart'; // importa o pacote para usar os widgets do Flutter
 import 'dart:convert'; // para converter dados entre json e objetos no dart
 import 'package:http/http.dart' as http; // para fazer requisições http
-import 'package:fl_chart/fl_chart.dart';
+// import 'package:fl_chart/fl_chart.dart';
+import '../widgets/modal_simulacao.dart';
 
 class TelaSimulacao extends StatefulWidget {
   // inicia a class com o tipo de widget dinâmico porque a página precisa guardar informações
@@ -90,155 +91,10 @@ class _SimulacaoState extends State<TelaSimulacao> {
     Map<String, dynamic> indicadores,
     List<dynamic> grafico,
   ) {
-    final double lucro =
-        double.tryParse(indicadores['lucro_liquido'].toString()) ?? 0.0;
-    final double margem =
-        double.tryParse(indicadores['margem_lucro'].toString()) ?? 0.0;
-    final double pontoEquilibrio =
-        double.tryParse(indicadores['ponto_equilibrio'].toString()) ?? 0.0;
-
-    final List<FlSpot> faturamentoAcumulado = [];
-    final List<FlSpot> lucroAcumulado = [];
-
-    for (int i = 0; i < grafico.length; i++) {
-      final item = grafico[i] as Map<String, dynamic>;
-      final double fat =
-          double.tryParse(item['faturamento_acumulado'].toString()) ?? 0.0;
-      final double luc =
-          double.tryParse(item['lucro_acumulado'].toString()) ?? 0.0;
-
-      faturamentoAcumulado.add(FlSpot(i.toDouble(), fat));
-      lucroAcumulado.add(FlSpot(i.toDouble(), luc));
-    }
-
-    final double intervaloMeses = grafico.length <= 12
-        ? 1
-        : (grafico.length / 6).ceilToDouble();
-
     showDialog(
-      // modal que será exibido assim que a resposta for enviada com os resultados
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          // conteúdo do modal
-          title: const Text(
-            'Resultado do Cenário',
-          ), // título que aparece na parte de cima do modal
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Lucro Líquido: R\$ ${lucro.toStringAsFixed(2)}'),
-              const SizedBox(height: 8),
-              Text('Margem de Lucro: ${margem.toStringAsFixed(2)}%'),
-              const SizedBox(height: 8),
-              Text(
-                'Ponto de Equilíbrio: R\$ ${pontoEquilibrio.toStringAsFixed(2)}',
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Evolução Acumulada',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              const Row(
-                children: [
-                  Icon(Icons.show_chart, size: 16, color: Colors.blue),
-                  SizedBox(width: 4),
-                  Text('Faturamento', style: TextStyle(fontSize: 12)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (grafico.isEmpty)
-                const Text('Sem dados de progressão para exibir')
-              else
-                SizedBox(
-                  width: double.maxFinite,
-                  height: 220,
-                  child: LineChart(
-                    LineChartData(
-                      gridData: const FlGridData(show: true),
-                      borderData: FlBorderData(show: true),
-                      titlesData: FlTitlesData(
-                        topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 28,
-                            interval: intervaloMeses,
-                            getTitlesWidget: (value, meta) {
-                              final int index = value.round();
-                              if (index < 0 || index >= grafico.length) {
-                                return const SizedBox.shrink();
-                              }
-                              if ((value - index).abs() > 0.01) {
-                                return const SizedBox.shrink();
-                              }
-                              return SideTitleWidget(
-                                meta: meta,
-                                space: 6,
-                                child: Text(
-                                  'M${index + 1}',
-                                  style: const TextStyle(fontSize: 10),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 28,
-                            getTitlesWidget: (value, meta) {
-                              final String label = value.abs() >= 1000
-                                  ? '${(value / 1000).toStringAsFixed(0)}k'
-                                  : value.toStringAsFixed(0);
-                              return SideTitleWidget(
-                                meta: meta,
-                                space: 6,
-                                child: Text(
-                                  label,
-                                  style: const TextStyle(fontSize: 10),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: faturamentoAcumulado,
-                          isCurved: false,
-                          color: Colors.blue,
-                          barWidth: 2.5,
-                          dotData: FlDotData(show: grafico.length <= 12)
-                        ),
-                        LineChartBarData(
-                          spots: lucroAcumulado,
-                          isCurved: false,
-                          color: Colors.green,
-                          barWidth: 2.5,
-                          dotData: FlDotData(show: grafico.length <= 12)
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          actions: [
-            // funções e aparência
-            TextButton(
-              onPressed: (() => Navigator.of(context).pop()),
-              child: const Text('Fechar'),
-            ), // botão para fechar o modal
-          ],
-        );
+        return modalResultado(indicadores: indicadores, grafico: grafico);
       },
     );
   }
