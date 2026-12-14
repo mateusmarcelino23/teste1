@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart'; // importa o pacote para usar os widgets do Flutter
 import 'dart:convert'; // para converter dados entre json e objetos no dart
 import 'package:http/http.dart' as http; // para fazer requisições http
-// import 'package:fl_chart/fl_chart.dart';
-import '../widgets/modal_simulacao.dart';
+import '../widgets/modal_simulacao.dart'; // importa widget do modal com dados e gráfico da simulação
+import '../widgets/textfield_formato.dart'; // importa formato padrão dos campos textfield da página
+import '../widgets/max_number_formatter.dart'; // importa o widget de número máximo de meses para a projeção
+import 'package:flutter/services.dart'; // pacote para editar formato dos textos dos campos textfield
 
 class TelaSimulacao extends StatefulWidget {
   // inicia a class com o tipo de widget dinâmico porque a página precisa guardar informações
@@ -87,7 +89,7 @@ class _SimulacaoState extends State<TelaSimulacao> {
     }
   }
 
-  void _exibirResultado(
+  void _exibirResultado( // função para exibir resultado
     Map<String, dynamic> indicadores,
     List<dynamic> grafico,
   ) {
@@ -130,18 +132,10 @@ class _SimulacaoState extends State<TelaSimulacao> {
               // conteúdo do container é uma coluna
               children: [
                 // todos os elementos da coluna
-                TextField(
+                CustomTextField(
                   // campo de texto
-                  controller:
-                      _faturamentoController, // transforma a variável do início em um valor para criar o cálculo na saída
-                  style: const TextStyle(
-                    color: Colors.white,
-                  ), //estilos do texto que é digitado pelo usuário
-                  decoration: const InputDecoration(
-                    // colocar decoração
-                    labelText: 'Faturamento Bruto (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ), // texto apresentado e estilo do texto
+                  controller: _faturamentoController, // transforma a variável do início em um valor para criar o cálculo na saída
+                  labelText: 'Faturamento Bruto (Em R\$)',
                 ),
 
                 const SizedBox(
@@ -215,35 +209,28 @@ class _SimulacaoState extends State<TelaSimulacao> {
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _custosvariaveisController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Custos Variáveis (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  labelText: 'Custos Variáveis (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _custosfixosController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Custos Fixos Mensais (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  labelText: 'Custos Fixos Mensais (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _projecaoController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Projeção de Meses (1-60)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    const MaxNumberFormatter(60),
+                  ],
+                  labelText: 'Projeção de Meses (1-60)',
                 ),
 
                 const SizedBox(height: 70),
