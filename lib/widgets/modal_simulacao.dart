@@ -55,12 +55,12 @@ class modalResultado extends StatelessWidget { // criando classe statelesswidget
             mainAxisSize: MainAxisSize.min, // coloca um espaçamento mínimo do elemento para a borda do modal
             crossAxisAlignment: CrossAxisAlignment.start, // posiciona todos os elementos ao lado esquerdo
             children: [
-              Text('Lucro Líquido: R\$ ${formatadorMoeda.format(lucro)}'), // mostra o resultado com o formato decimal correto 
+              Text('Lucro Líquido: ${formatadorMoeda.format(lucro)}'), // mostra o resultado com o formato decimal correto 
               const SizedBox(height: 8),
               Text('Margem de Lucro: ${margem.toStringAsFixed(2)}%'),
               const SizedBox(height: 8),
               Text(
-                'Ponto de Equilíbrio: R\$ ${formatadorMoeda.format(pontoEquilibrio)}',
+                'Ponto de Equilíbrio: ${formatadorMoeda.format(pontoEquilibrio)}',
               ),
               const SizedBox(height: 16),
               const Text( // início do gráfico
