@@ -1,6 +1,10 @@
-import 'package:flutter/material.dart'; // importando o pacote para usar os widgets do Flutter
-import 'dart:convert'; //
-import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart'; // importa o pacote para usar os widgets do Flutter
+import 'dart:convert'; // para converter dados entre json e objetos no dart
+import 'package:http/http.dart' as http; // para fazer requisições http
+import '../widgets/modal_simulacao.dart'; // importa widget do modal com dados e gráfico da simulação
+import '../widgets/textfield_formato.dart'; // importa formato padrão dos campos textfield da página
+import '../widgets/max_number_formatter.dart'; // importa o widget de número máximo de meses para a projeção
+import 'package:flutter/services.dart'; // pacote para editar formato dos textos dos campos textfield
 
 class TelaSimulacao extends StatefulWidget {
   // inicia a class com o tipo de widget dinâmico porque a página precisa guardar informações
@@ -26,13 +30,14 @@ class _SimulacaoState extends State<TelaSimulacao> {
       TextEditingController(); // variável para criar o valor do campo de projeção de meses
 
   String resultadoCard = ""; // variável para guardar resposta vindo do php
-  bool _isLoading = false;
+  bool _isLoading =
+      false; // variável para o carregamento dos dados antes da resposta
 
   Future<void> enviarDadosPHP() async {
     // função criada para enviar os dados preenchidos pelo usuário em cada campo do formulário para a api
     final url = Uri.parse(
       'http://localhost:8000/backend/simular.php',
-    ); // pega a url da api (do infinityfree)
+    ); // pega a url da api
 
     setState(() {
       _isLoading = true;
@@ -56,31 +61,44 @@ class _SimulacaoState extends State<TelaSimulacao> {
         }),
       );
 
+      if (!mounted) return;
+
       if (resposta.statusCode == 200) {
         // se a resposta for bem sucedida
-        print('Resposta do PHP: ${resposta.body}');
         final dadosResposta = jsonDecode(
           resposta.body,
         ); // o json retorna os resultados da api
-        print('Resultado Extraído: ${dadosResposta['resultado']}');
-
-        // setState(
-        //   () {
-        //     (dadosResposta['resultado'].toString());
-        //   },
-        // ); // atualiza a tela exibindo o resultado em um card com chave "resultado"
+        final indicadores =
+            dadosResposta['indicadores'] as Map<String, dynamic>;
+        final grafico = (dadosResposta['grafico'] as List<dynamic>?) ?? [];
+        _exibirResultado(indicadores, grafico);
       } else {
-        print("Erro no servidor: ${resposta.statusCode}"); // se a resposta tiver falhado, o card mostrará o erro no servidor
+        debugPrint(
+          "Erro no servidor: ${resposta.statusCode}",
+        ); // se a resposta tiver falhado, o card mostrará o erro no servidor
       }
     } catch (e) {
       // caso ocorra falha de rede, falta de internet ou erro na conversão de dados do JSON, exibe a mensagem de erro na tela
-        print("Falha na conexão: $e");
+      debugPrint("Falha na conexão: $e");
     } finally {
       // Garante que o indicador de carregamento seja desativado ao final do processo, dando certo ou errado
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+        });
     }
+  }
+
+  void _exibirResultado( // função para exibir resultado
+    Map<String, dynamic> indicadores,
+    List<dynamic> grafico,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return modalResultado(indicadores: indicadores, grafico: grafico);
+      },
+    );
   }
 
   @override
@@ -93,6 +111,7 @@ class _SimulacaoState extends State<TelaSimulacao> {
     super.dispose();
   } // garante que as variáveis não pesem desnecessariamente na memória RAM
 
+  @override
   Widget build(BuildContext context) {
     // construindo widget
     return Scaffold(
@@ -113,18 +132,10 @@ class _SimulacaoState extends State<TelaSimulacao> {
               // conteúdo do container é uma coluna
               children: [
                 // todos os elementos da coluna
-                TextField(
+                CustomTextField(
                   // campo de texto
-                  controller:
-                      _faturamentoController, // transforma a variável do início em um valor para criar o cálculo na saída
-                  style: const TextStyle(
-                    color: Colors.white,
-                  ), //estilos do texto que é digitado pelo usuário
-                  decoration: const InputDecoration(
-                    // colocar decoração
-                    labelText: 'Faturamento Bruto (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ), // texto apresentado e estilo do texto
+                  controller: _faturamentoController, // transforma a variável do início em um valor para criar o cálculo na saída
+                  labelText: 'Faturamento Bruto (Em R\$)',
                 ),
 
                 const SizedBox(
@@ -198,42 +209,37 @@ class _SimulacaoState extends State<TelaSimulacao> {
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _custosvariaveisController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Custos Variáveis (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  labelText: 'Custos Variáveis (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _custosfixosController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Custos Fixos Mensais (Em R\$)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  labelText: 'Custos Fixos Mensais (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
-                TextField(
+                CustomTextField(
                   controller: _projecaoController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Projeção de Meses (1-60)',
-                    labelStyle: TextStyle(color: Colors.white),
-                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    const MaxNumberFormatter(60),
+                  ],
+                  labelText: 'Projeção de Meses (1-60)',
                 ),
 
                 const SizedBox(height: 70),
 
                 ElevatedButton(
                   // botão de fazer a simulação
-                  onPressed: _isLoading ? null : enviarDadosPHP,
+                  onPressed: _isLoading
+                      ? null
+                      : enviarDadosPHP, // ao pressionar o botão, o sistema envia os dados e espera a resposta do json
 
                   child: _isLoading
                       ? const SizedBox(
