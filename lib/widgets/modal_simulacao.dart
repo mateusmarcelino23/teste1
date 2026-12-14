@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart'; // importando material do flutter
 import 'package:fl_chart/fl_chart.dart'; // importando Fl Chart para os gráficos
+import 'package:intl/intl.dart';
 
 class modalResultado extends StatelessWidget { // criando classe statelesswidget, que indica que não será dinâmica, para o resultado do modal
   final Map<String, dynamic> indicadores; // os indicadores que o json vai mandar são guardados e organizados aqui
@@ -38,6 +39,8 @@ class modalResultado extends StatelessWidget { // criando classe statelesswidget
       lucroAcumulado.add(FlSpot(i.toDouble(), luc)); // eixo Y do gráfico para lucro acumulado
     }
 
+    final formatadorMoeda = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+
     // define a largura dos gráficos
     final double intervaloMeses = grafico.length <= 12
         ? 1 // para 12 meses, mostra 1 por 1
@@ -52,12 +55,12 @@ class modalResultado extends StatelessWidget { // criando classe statelesswidget
             mainAxisSize: MainAxisSize.min, // coloca um espaçamento mínimo do elemento para a borda do modal
             crossAxisAlignment: CrossAxisAlignment.start, // posiciona todos os elementos ao lado esquerdo
             children: [
-              Text('Lucro Líquido: R\$ ${lucro.toStringAsFixed(2)}'), // mostra o resultado com o formato decimal correto 
+              Text('Lucro Líquido: R\$ ${formatadorMoeda.format(lucro)}'), // mostra o resultado com o formato decimal correto 
               const SizedBox(height: 8),
               Text('Margem de Lucro: ${margem.toStringAsFixed(2)}%'),
               const SizedBox(height: 8),
               Text(
-                'Ponto de Equilíbrio: R\$ ${pontoEquilibrio.toStringAsFixed(2)}',
+                'Ponto de Equilíbrio: R\$ ${formatadorMoeda.format(pontoEquilibrio)}',
               ),
               const SizedBox(height: 16),
               const Text( // início do gráfico
