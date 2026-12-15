@@ -18,16 +18,29 @@ class _SimulacaoState extends State<TelaSimulacao> {
   // classe essencial especialmente para statefulwidget onde será construída a tela
 
   String?
-  regimeSelecionado; // variável criada para atualizar regime tributário escolhido pelo usuário
+  _regimeSelecionado; // variável criada para atualizar regime tributário escolhido pelo usuário
 
-  final _faturamentoController =
-      TextEditingController(); // variável para criar o valor do campo de faturamento
-  final _custosvariaveisController =
-      TextEditingController(); // variável para criar o valor do campo de custos variáveis
-  final _custosfixosController =
-      TextEditingController(); // variável para criar o valor do campo de custos fixos
-  final _projecaoController =
-      TextEditingController(); // variável para criar o valor do campo de projeção de meses
+  final _formKey = GlobalKey<FormState>();
+
+  final Map<String, TextEditingController> _controllers = {
+    'faturamento': TextEditingController(),
+    'custos_variaveis': TextEditingController(),
+    'custos_fixos': TextEditingController(),
+    'projecao': TextEditingController(),
+  };
+
+  void _resetarTudo() {
+    // Limpa todos os controllers de uma vez
+    for (var controller in _controllers.values) {
+      controller.clear();
+    }
+
+    // Reseta o Form e as variáveis soltas na tela
+    _formKey.currentState?.reset();
+    setState(() {
+      _regimeSelecionado = null;
+    });
+  }
 
   String resultadoCard = ""; // variável para guardar resposta vindo do php
   bool _isLoading =
@@ -53,11 +66,11 @@ class _SimulacaoState extends State<TelaSimulacao> {
         }, // os dados enviados serão em formato json
         body: jsonEncode({
           // dados enviados em formato de controller convertidos para o formato da api
-          "faturamento": _faturamentoController.text,
-          "regime": regimeSelecionado,
-          "custos_variaveis": _custosvariaveisController.text,
-          "custos_fixos": _custosfixosController.text,
-          "projecao_meses": _projecaoController.text,
+          "faturamento": _controllers['faturamento']!.text,
+          "regime": _regimeSelecionado,
+          "custos_variaveis": _controllers['custos_variaveis']!.text,
+          "custos_fixos": _controllers['custos_fixos']!.text,
+          "projecao_meses": _controllers['projecao']!.text,
         }),
       );
 
@@ -72,6 +85,9 @@ class _SimulacaoState extends State<TelaSimulacao> {
             dadosResposta['indicadores'] as Map<String, dynamic>;
         final grafico = (dadosResposta['grafico'] as List<dynamic>?) ?? [];
         _exibirResultado(indicadores, grafico);
+
+        _resetarTudo();
+
       } else {
         debugPrint(
           "Erro no servidor: ${resposta.statusCode}",
@@ -82,14 +98,14 @@ class _SimulacaoState extends State<TelaSimulacao> {
       debugPrint("Falha na conexão: $e");
     } finally {
       // Garante que o indicador de carregamento seja desativado ao final do processo, dando certo ou errado
-      if (mounted)
         setState(() {
           _isLoading = false;
         });
     }
   }
 
-  void _exibirResultado( // função para exibir resultado
+  void _exibirResultado(
+    // função para exibir resultado
     Map<String, dynamic> indicadores,
     List<dynamic> grafico,
   ) {
@@ -103,10 +119,10 @@ class _SimulacaoState extends State<TelaSimulacao> {
 
   @override
   void dispose() {
-    _faturamentoController.dispose();
-    _custosvariaveisController.dispose();
-    _custosfixosController.dispose();
-    _projecaoController.dispose();
+    _controllers['faturamento']!.dispose();
+    _controllers['custos_variaveis']!.dispose();
+    _controllers['custos_fixos']!.dispose();
+    _controllers['projecao']!.dispose();
 
     super.dispose();
   } // garante que as variáveis não pesem desnecessariamente na memória RAM
@@ -134,7 +150,8 @@ class _SimulacaoState extends State<TelaSimulacao> {
                 // todos os elementos da coluna
                 CustomTextField(
                   // campo de texto
-                  controller: _faturamentoController, // transforma a variável do início em um valor para criar o cálculo na saída
+                  controller:
+                      _controllers['faturamento']!, // transforma a variável do início em um valor para criar o cálculo na saída
                   labelText: 'Faturamento Bruto (Em R\$)',
                 ),
 
@@ -143,6 +160,7 @@ class _SimulacaoState extends State<TelaSimulacao> {
                 ), // distância entre um campo e outro no formulário
 
                 DropdownButtonFormField(
+                  key: ValueKey(_regimeSelecionado),
                   // campo de seleção
                   style: TextStyle(
                     color: Colors.white,
@@ -201,7 +219,7 @@ class _SimulacaoState extends State<TelaSimulacao> {
                     // a partir do momento que o usuário clicar em uma nova opção, ela vai ser escolhida como novo valor
                     setState(() {
                       // atualização do campo
-                      regimeSelecionado =
+                      _regimeSelecionado =
                           novoValor; // variável do regime tributário se torna o novo valor selecionado
                     });
                   },
@@ -210,21 +228,21 @@ class _SimulacaoState extends State<TelaSimulacao> {
                 const SizedBox(height: 50),
 
                 CustomTextField(
-                  controller: _custosvariaveisController,
+                  controller: _controllers['custos_variaveis']!,
                   labelText: 'Custos Variáveis (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
                 CustomTextField(
-                  controller: _custosfixosController,
+                  controller: _controllers['custos_fixos']!,
                   labelText: 'Custos Fixos Mensais (Em R\$)',
                 ),
 
                 const SizedBox(height: 50),
 
                 CustomTextField(
-                  controller: _projecaoController,
+                  controller: _controllers['projecao']!,
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
