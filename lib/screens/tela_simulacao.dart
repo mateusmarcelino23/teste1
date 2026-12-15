@@ -98,7 +98,6 @@ class _SimulacaoState extends State<TelaSimulacao> {
       debugPrint("Falha na conexão: $e");
     } finally {
       // Garante que o indicador de carregamento seja desativado ao final do processo, dando certo ou errado
-      if (mounted)
         setState(() {
           _isLoading = false;
         });
@@ -161,6 +160,7 @@ class _SimulacaoState extends State<TelaSimulacao> {
                 ), // distância entre um campo e outro no formulário
 
                 DropdownButtonFormField(
+                  key: ValueKey(_regimeSelecionado),
                   // campo de seleção
                   style: TextStyle(
                     color: Colors.white,
