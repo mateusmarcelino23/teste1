@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart'; // importando o pacote para usar os widgets do Flutter
 import 'tela_simulacao.dart'; // importando arquivo da página de simulação
-import 'tela_relatorios.dart'; // importando arquivo da página de simulações já feitas
 
 class TelaPrincipal extends StatelessWidget {
   // classe que representa a tela inicial
@@ -37,20 +36,6 @@ class TelaPrincipal extends StatelessWidget {
                 ); // redirecionamento para a página que possui a classe
               },
               child: const Text('Iniciar simulação'), // texto do botão
-            ),
-
-            SizedBox(height: 16),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const TelaRelatorios()
-                  ),
-                ); // redirecionamento para a página que possui a classe
-              },
-              child: const Text('Ver minhas simulações'),
             ),
           ],
         ),

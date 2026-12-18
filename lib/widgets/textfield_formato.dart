@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class CustomTextField extends StatelessWidget {
+class CustomTextFormField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
 
-  const CustomTextField({
+  const CustomTextFormField({
     super.key,
     required this.controller,
     required this.labelText,
@@ -17,7 +17,7 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       controller: controller,
 
       keyboardType: keyboardType ?? const TextInputType.numberWithOptions(decimal: true),
@@ -32,6 +32,13 @@ class CustomTextField extends StatelessWidget {
         labelText: labelText,
         labelStyle: const TextStyle(color: Colors.white),
       ),
+
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return 'Por favor, preencha este campo';
+        }
+        return null;
+      },
     );
   }
 }
