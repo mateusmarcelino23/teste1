@@ -2,8 +2,8 @@ import 'package:flutter/material.dart'; // importa o pacote para usar os widgets
 import 'dart:convert'; // para converter dados entre json e objetos no dart
 import 'package:http/http.dart' as http; // para fazer requisições http
 import '../widgets/modal_simulacao.dart'; // importa widget do modal com dados e gráfico da simulação
-import '../widgets/textfield_formato.dart'; // importa formato padrão dos campos textfield da página
-import '../widgets/max_number_formatter.dart'; // importa o widget de número máximo de meses para a projeção
+import '../utils/textfield_formato.dart'; // importa formato padrão dos campos textfield da página
+import '../utils/max_number_formatter.dart'; // importa o widget de número máximo de meses para a projeção
 import 'package:flutter/services.dart'; // pacote para editar formato dos textos dos campos textfield
 
 class TelaSimulacao extends StatefulWidget {
@@ -155,15 +155,12 @@ class _SimulacaoState extends State<TelaSimulacao> {
               ), // distância entre os elementos e as bordas da tela
 
               child: Container(
-                width: double
-                    .infinity, // Faz a caixa ocupar toda a largura disponível
-                padding: const EdgeInsets.all(
-                  16,
-                ), // Espaçamento interno (para os itens não colarem na borda)
+                width: double.infinity, // Faz a caixa ocupar toda a largura disponível
+                padding: const EdgeInsets.all(16), // Espaçamento interno (para os itens não colarem na borda)
                 decoration: BoxDecoration(
                   color: Color.fromARGB(255, 44, 43, 58),
-                  borderRadius: BorderRadius.circular(5), // Cantos arredondados
-                  border: Border.all(color: Colors.grey), // Borda (opcional)
+                  borderRadius: BorderRadius.circular(10), // Cantos arredondados
+                  // border: Border.all(color: Colors.grey), // Borda
                 ),
                 // conteúdo do container é uma coluna
                 child: Column(
